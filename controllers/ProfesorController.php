@@ -1,4 +1,7 @@
 <?php
+
+use PHPUnit\Event\Test\FailedSubscriber;
+
 require_once '../config/config.php';
 require_once '../config/connection.php';
 require_once '../models/Profesor.php';
@@ -397,6 +400,7 @@ class ProfesorController
                     
                     $registrados = 0;
                     $omitidos = 0;
+                    $asignaciones = 0;
 
                     // Leer línea por línea
                     while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
@@ -405,6 +409,7 @@ class ProfesorController
                         $apellidoP = isset($data[2]) ? trim($data[2]) : ''; //Apellido paterno
                         $apellidoM = isset($data[3]) ? trim($data[3]) : ''; //Apellido materno
                         $correo = isset($data[4]) ? trim($data[4]) : '';  // Correo
+                        $carrera = isset($data[5]) ? (int)trim($data[5]) : 0; //Carrera
                         
                         if (!empty($nombre) && !empty($correo)) {
                             // Validar formato de correo UV
@@ -420,6 +425,33 @@ class ProfesorController
                             $check->store_result();
 
                             if ($check->num_rows > 0) {
+                                $checkCarrera = $this->conn->prepare("SELECT ct.carrera, t.idTutor FROM tutor t LEFT JOIN carrera_tutor ct ON
+                                ct.tutor = t.idTutor WHERE t.correoInstitucional = ?");
+                                $checkCarrera->bind_param("s", $correo);
+                                $checkCarrera->execute();
+                                $checkCarrera->store_result();
+                               
+                                $encontrado = false;
+                                $idTutor = null;
+                                if($checkCarrera->num_rows > 0) {
+                                    $checkCarrera->bind_result($idCarrera, $idTutor);
+                                    while ($checkCarrera->fetch()) {
+                                     if($idCarrera !== null && (int)$idCarrera === $carrera){
+                                        $encontrado = true;
+                                        break;
+                                        }
+                                    }
+                                }
+
+                                if (!$encontrado) {
+                                    $carreraTutor = $this->conn->prepare("INSERT INTO carrera_tutor(carrera, tutor) VALUES (?,?)");
+                                    $carreraTutor->bind_param("ii", $carrera, $idTutor);
+                                    if($carreraTutor->execute())
+                                        $asignaciones ++;
+                                    $carreraTutor->close();
+                                }
+
+                                $checkCarrera->close();
                                 // Ya existe, omitimos
                                 $omitidos++;
                                 $check->close();
@@ -453,7 +485,7 @@ class ProfesorController
                     }
                     fclose($handle);
 
-                    $_SESSION['message'] = "Importación finalizada. Registrados exitosamente: $registrados. Omitidos/Duplicados: $omitidos.";
+                    $_SESSION['message'] = "Importación finalizada. Registrados exitosamente: $registrados. Omitidos/Duplicados: $omitidos. Carreras nuevas asignadas: $asignaciones";
                     header('Location: ' . BASE_URL . '/administrarProfesores.php');
                     exit();
                 } else {
