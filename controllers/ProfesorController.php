@@ -43,6 +43,7 @@ class ProfesorController
         $csrf_token = $_SESSION['csrf_token'];
 
         $profesores = $this->profesorModel->getProfesores();
+        $carreras = $this->carreraModel->getCarreras();
 
         require_once '../views/administrarProfesores.php';
     }
