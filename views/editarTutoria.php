@@ -177,9 +177,11 @@ $menu = BASE_URL . '/menu.php';
                 <div class="col-md-auto">
                     <input type="file" class="form-control-file widthInput" id="archivo_horario" name="archivo_horario"
                         accept=".pdf,.doc,.docx,.xls,.xlsx">
+                        <small style="color: #6c757d; font-size: 12px;">Límite: 10MB</small>
                     <?php if (!empty($tutoria['archivo'])): ?>
                         <div class="mb-2">
                             <strong>Archivo Actual:</strong> <?php echo htmlspecialchars($tutoria['archivo']); ?>
+                           
                         </div>
                     <?php endif; ?>
                 </div>

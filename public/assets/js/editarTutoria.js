@@ -150,6 +150,8 @@ $(document).ready(function () {
 
     $("#archivo_horario").on("change", function () {
         const archivo = this.files[0];
+        const LIMITE_MB = 10
+        const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
         if (archivo) {
             const extensionesPermitidas = ['pdf','doc','docx','xls','xlsx'];
             const extension = archivo.name.split('.').pop().toLowerCase();
@@ -157,6 +159,16 @@ $(document).ready(function () {
                 Swal.fire({
                     title: "Archivo no válido",
                     text: "Extensiones de archivo permitidas: .pdf, .doc, .docx, .xls, .xlsx",
+                    icon: "error",
+                    showConfirmButton: true,
+                });
+                $(this).val('');
+            }
+
+            if (archivo.size > LIMITE_BYTES) {
+                Swal.fire({
+                    title: "Archivo muy grande",
+                    text: "El tamaño del archivo debe máximo de 10MB",
                     icon: "error",
                     showConfirmButton: true,
                 });
