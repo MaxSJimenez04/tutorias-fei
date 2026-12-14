@@ -55,7 +55,7 @@ require_once '../config/config.php';
             <div style="display: inline flow-root; align-items: center; gap: 10px;">
                 
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
-                <input type="file" name="csv_docentes" accept=".csv" required style="font-size: 14px;">
+                <input type="file" id="csv_docentes" name="csv_docentes" accept=".csv" required style="font-size: 14px;">
                 <button type="submit" class="buttonNew" style="background-color: #17a2b8;" title="Sube un archivo CSV">
                     <i class="fas fa-file-csv"></i> Importar CSV
                 </button>

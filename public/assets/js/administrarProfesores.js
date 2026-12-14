@@ -146,4 +146,22 @@ $(document).ready(function () {
         var idTutor = $(this).data('id-tutor');
         editTutor(idTutor);
     });
+
+    $("#csv_docentes").on("change", function (){
+        const archivo = this.files[0]
+        if (archivo) {
+            const extensionesPermitidas = ['csv'];
+            const extension = archivo.name.split('.').pop().toLowerCase();
+            if (!extensionesPermitidas.includes(extension)) {
+                Swal.fire({
+                    title: "Archivo no válido",
+                    text: "Extensiones de archivo permitidas: .csv",
+                    icon: "error",
+                    showConfirmButton: true,
+                });
+                $(this).val('');
+            }
+        }
+        
+    })
 });

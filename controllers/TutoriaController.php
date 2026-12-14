@@ -1,7 +1,5 @@
 <?php
 
-use SebastianBergmann\Environment\Console;
-
 require_once '../config/config.php';
 require_once '../config/connection.php';
 require_once '../models/Tutoria.php';

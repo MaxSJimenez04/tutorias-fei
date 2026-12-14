@@ -143,8 +143,6 @@ $(document).ready(function () {
 
     $("#archivo_horario").on("change", function () {
         const archivo = this.files[0];
-        console.log(archivo);
-        
         if (archivo) {
             const extensionesPermitidas = ['pdf','doc','docx','xls','xlsx'];
             const extension = archivo.name.split('.').pop().toLowerCase();
@@ -158,7 +156,7 @@ $(document).ready(function () {
                 $(this).val('');
             }
         }
-    })
+    });
 });
 
 function validarFormulario() {

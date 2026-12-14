@@ -107,4 +107,22 @@ $(document).ready(function() {
         var idExperiencia = $(this).data('id-experiencia');
         editExperiencia(idExperiencia);
     });
+
+    $("#csv_materias").on("change", function (){
+        const archivo = this.files[0]
+        if (archivo) {
+            const extensionesPermitidas = ['csv'];
+            const extension = archivo.name.split('.').pop().toLowerCase();
+            if (!extensionesPermitidas.includes(extension)) {
+                Swal.fire({
+                    title: "Archivo no válido",
+                    text: "Extensiones de archivo permitidas: .csv",
+                    icon: "error",
+                    showConfirmButton: true,
+                });
+                $(this).val('');
+            }
+        }
+        
+    })
 });

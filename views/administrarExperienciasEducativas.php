@@ -66,7 +66,7 @@ require_once '../config/config.php';
                     <?php endforeach; } ?>
                 </select>
 
-                <input type="file" name="csv_materias" accept=".csv" required style="font-size: 14px; max-width: 200px;">
+                <input type="file" id="csv_materias" name="csv_materias" accept=".csv" required style="font-size: 14px; max-width: 200px;">
                 
                 <button type="submit" class="buttonNew" style="background-color: #17a2b8;" title="Sube CSV">
                     <i class="fas fa-file-csv"></i> Importar CSV
