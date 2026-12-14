@@ -151,6 +151,7 @@ $menu = BASE_URL . '/menu.php';
                 <div class="col-md-auto">
                     <input title="Archivo de horario" type="file" class="form-control-file widthInput" id="archivo_horario" name="archivo_horario"
                         accept=".pdf,.doc,.docx,.xls,.xlsx">
+                    <small style="color: #6c757d; font-size: 12px;">Límite: 10MB</small>
                 </div>
             </div>
         </form>

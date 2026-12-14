@@ -146,4 +146,33 @@ $(document).ready(function () {
         var idTutor = $(this).data('id-tutor');
         editTutor(idTutor);
     });
+
+    $("#csv_docentes").on("change", function (){
+        const LIMITE_MB = 1
+        const LIMITE_BYTES = 1024 * 1024;
+        if (archivo) {
+            const extensionesPermitidas = ['pdf','doc','docx','xls','xlsx'];
+            const extension = archivo.name.split('.').pop().toLowerCase();
+            if (!extensionesPermitidas.includes(extension)) {
+                Swal.fire({
+                    title: "Archivo no válido",
+                    text: "Extensiones de archivo permitidas: .pdf, .doc, .docx, .xls, .xlsx",
+                    icon: "error",
+                    showConfirmButton: true,
+                });
+                $(this).val('');
+            }
+
+            if (archivo.size > LIMITE_BYTES) {
+                Swal.fire({
+                    title: "Archivo muy grande",
+                    text: "El tamaño del archivo debe máximo de 1MB",
+                    icon: "error",
+                    showConfirmButton: true,
+                });
+                $(this).val('');
+            }
+        }
+        
+    })
 });
