@@ -113,12 +113,12 @@ $(document).ready(function () {
         const LIMITE_MB = 2
         const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
         if (archivo) {
-            const extensionesPermitidas = ['pdf','doc','docx','xls','xlsx'];
+            const extensionesPermitidas = ['csv'];
             const extension = archivo.name.split('.').pop().toLowerCase();
             if (!extensionesPermitidas.includes(extension)) {
                 Swal.fire({
                     title: "Archivo no válido",
-                    text: "Extensiones de archivo permitidas: .pdf, .doc, .docx, .xls, .xlsx",
+                    text: "Extensiones de archivo permitidas: .csv",
                     icon: "error",
                     showConfirmButton: true,
                 });
