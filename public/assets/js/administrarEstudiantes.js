@@ -109,7 +109,8 @@ $(document).ready(function () {
     });
 
     $("#csv_estudiantes").on("change", function (){
-       const LIMITE_MB = 2
+        const archivo = this.files[0];
+        const LIMITE_MB = 2
         const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
         if (archivo) {
             const extensionesPermitidas = ['pdf','doc','docx','xls','xlsx'];

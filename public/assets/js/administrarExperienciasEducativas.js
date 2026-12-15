@@ -109,6 +109,7 @@ $(document).ready(function() {
     });
 
     $("#csv_materias").on("change", function (){
+        const archivo = this.files[0];
         const LIMITE_MB = 1
         const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
         if (archivo) {
