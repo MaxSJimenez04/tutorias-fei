@@ -13,6 +13,11 @@ $user = $_SESSION['user'];
 $csrf_token = $_SESSION['csrf_token'];
 $menu = BASE_URL . '/menu.php';
 
+$periodoTutoriaObj = isset($periodoTutoriasActual[0]) && is_array($periodoTutoriasActual[0])
+    ? $periodoTutoriasActual[0]
+    : ($periodoTutoriasActual ?? []);
+
+$idPeriodoSel = $periodoTutoriasActual['idPeriodoTutorias'] ?? $periodoTutoria ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -77,7 +82,7 @@ $menu = BASE_URL . '/menu.php';
                 <select class="form-control" id="carrera" name="carrera" required disabled>
                     <option value="" disabled>-----Selecciona una carrera-----</option>
                     <?php foreach ($carreras as $carrera): ?>
-                        <?php $selected = ($periodoTutoriasActual['carrera'] == $carrera['idCarrera']) ? 'selected' : ''; ?>
+                        <?php $selected = ($periodoTutoriasObj['carrera'] == $carrera['idCarrera']) ? 'selected' : ''; ?>
                         <option value="<?= $carrera['idCarrera']; ?>" <?= $selected; ?>>
                             <?= htmlspecialchars($carrera['nombre']); ?>
                         </option>
@@ -88,10 +93,12 @@ $menu = BASE_URL . '/menu.php';
             <div class="form-group">
                 <label for="periodoTutoria">Periodo de Tutoría: <span class="text-danger">*</span></label>
                 <script>
-                        const idPeriodoTutoria = <?= json_encode($idPeriodoSel ?? null); ?>;
+                        const periodoTutoriaActualData = <?= json_encode($periodoTutoriaObj ?? null, JSON_UNESCAPED_UNICODE); ?>;
+                        const sesionesDisponibles = <?= json_encode($sesiones ?? [], JSON_UNESCAPED_UNICODE); ?>;
+                        const idPeriodoTutoria = <?= json_encode($idPeriodoSel); ?>;
                 </script>
 
-                <select class="form-control" name="periodoTutoria" id="periodoTutoria" required disabled>
+                <select class="form-control" name="periodoTutoria" id="periodoTutoria" data-selected="<?= htmlspecialchars((string)$idPeriodoSel) ?>" required disabled>
                     <?php $idPeriodoSel = $periodoTutoriasActual['idPeriodoTutorias'] ?? $periodoTutoria ?? null; ?>
                    
                     <option value="" disabled <?= empty($idPeriodoSel) ? 'selected' : ''; ?>>
@@ -101,19 +108,24 @@ $menu = BASE_URL . '/menu.php';
                             <?php 
                                 $idSesionActual = (string)($sesion['idPeriodoTutorias'] ?? '');
                                 $selected = ($idPeriodoSel !== null && (string)$idPeriodoSel === $idSesionActual) ? 'selected' : '';
-                                $inicio = $sesion['fechaInicio'];
-                                $fin = $sesion['fechaFin'];
+                                $inicio = $sesion['fechaInicio'] ?? '';
+                                $fin = $sesion['fechaFin'] ?? '';
 
-                                $UnicaFecha = !$fin || ($inicio === $fin);
+                                $unicaFecha = empty($fin) || ($inicio === $fin);
 
-                                if ($UnicaFecha) {
+                                if ($unicaFecha) {
                                     $texto = "Sesión #{$sesion['numSesion']} — {$sesion['fechaInicio']}";
                                 }else{
                                     $texto = "Sesión #{$sesion['numSesion']} — {$sesion['fechaInicio']} a {$sesion['fechaFin']}";
                                 }
                                 
-                                ?>
-                            <option value="<?= $sesion['idPeriodoTutorias']; ?>"<?= $selected; ?>>
+                            ?>
+                            <option 
+                                value="<?= htmlspecialchars($idSesionActual) ?>"
+                                data-fechainicio="<?= htmlspecialchars($inicio) ?>"
+                                data-fechafin="<?= htmlspecialchars($inicio) ?>"
+                                data-mismafecha="<?= $unicaFecha ? 'true' : 'false' ?>"
+                                <?= $selected ?>>
                                 <?= htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php endforeach ?>

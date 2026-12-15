@@ -1,6 +1,6 @@
 $(document).ready(function () {
-
-    // FIX (DEF-47): Mostrar campos de fecha al cargar según radio button seleccionado
+    console.log("Objeto periodoTutoria actual:", periodoTutoriaActualData);
+    
     const periodoAtencionInicial = $('input[name="periodoAtencion"]:checked').val();
     if (periodoAtencionInicial === "Más de un día") {
         $("#div_fecha").show();
@@ -15,14 +15,26 @@ $(document).ready(function () {
     $('#lugar').on('input', function () {
         if ($(this).val().length >= 300) {
             $(this).val($(this).val().substring(0, 300));
-            alert('Has alcanzado el máximo de 300 caracteres para el campo Lugar.');
+            Swal.fire({
+                title: "Límite alcanzado",
+                text: "Has alcanzado el máximo de 300 caracteres para el campo Lugar.",
+                icon: "info",
+                timer: 2000,
+                showConfirmButton: false,
+            });
         }
     });
 
     $('#notas').on('input', function () {
         if ($(this).val().length >= 500) {
             $(this).val($(this).val().substring(0, 500));
-            alert('Has alcanzado el máximo de 500 caracteres para el campo Notas.');
+            Swal.fire({
+                title: "Límite alcanzado",
+                text: "Has alcanzado el máximo de 500 caracteres para el campo Notas.",
+                icon: "info",
+                timer: 2000,
+                showConfirmButton: false,
+            });
         }
     });
 
@@ -36,7 +48,6 @@ $(document).ready(function () {
 
     $("#carrera").on("change", function () {
         const idCarrera = $(this).val();
-
         if (!idCarrera) return;
 
         $.ajax({
@@ -107,45 +118,44 @@ $(document).ready(function () {
 
     $("#periodoTutoria").on("change", function () {
         const selectedVal = $(this).val();
-
-        if (selectedVal) {
-            $("#hiddenPeriodoTutoria").val().selectedVal();
-        }
+        
+        if (!selectedVal) return;
+        const objetoPeriodo = (typeof sesionesDisponibles !== 'undefined' && Array.isArray(sesionesDisponibles))
+        ? sesionesDisponibles.find(s => String (s.periodoTutorias) === String(selectedVal) || periodoTutoriaActualData) : periodoTutoriaActualData
+        
         const option = $(this).find(":selected");
-        const mismaFecha = option.data("mismafecha");
-        const fechaInicio = option.data("fechainicio");
-        if (mismaFecha !== undefined) {
-            if (mismaFecha) {
-                // Si es de un solo día, ocultar periodo de atención, fecha y fecha fin
+        
+        const fechaInicio = (objetoPeriodo && objetoPeriodo.fechaInicio) ? objetoPeriodo.fechaInicio : option.data("fechaInicio");
+        const fechaFin = (objetoPeriodo && objetoPeriodo.fechaFin) ? objetoPeriodo.fechaFin : option.data("fechaFin");
+
+        const mismaFecha = !fechaFin || (fechaInicio === fechaFin) || String(option.data("mismafecha" === "true"));
+        
+        if (mismaFecha) {
+            // Si es de un solo día, ocultar periodo de atención, fecha y fecha fin
+            $("#div_fecha").hide();
+            $("#div_fecha_fin").hide();
+            $('input[name="periodoAtencion"]').prop("checked", false);
+            $("#div_fecha").find("label").text("Fecha:");
+            $("[name='periodoAtencion']").closest(".form-group").hide();
+            $("#fecha").val(fechaInicio);
+        } else {
+            // Si es de más de un día, mostrar periodo de atención y manejar visibilidad de fechas según selección
+            $("[name='periodoAtencion']").closest(".form-group").show();
+            // Si ya hay una selección previa de periodoAtencion, disparar el evento para actualizar la UI
+            const periodoAtencionSeleccionado = $('input[name="periodoAtencion"]:checked').val();
+            if (periodoAtencionSeleccionado === "Más de un día") {
+                $("#div_fecha").show();
+                $("#div_fecha").find("label").text("Fecha inicio:");
+                $("#div_fecha_fin").show();
+            } else if (periodoAtencionSeleccionado === "Un solo día") {
+                $("#div_fecha").show();
+                $("#div_fecha").find("label").text("Fecha:");
+                $("#div_fecha_fin").hide();
+            } else {
                 $("#div_fecha").hide();
                 $("#div_fecha_fin").hide();
-                $('input[name="periodoAtencion"]').prop("checked", false);
-                $("#div_fecha").find("label").text("Fecha:");
-                $("[name='periodoAtencion']").closest(".form-group").hide();
-                $("#fecha").val(fechaInicio);
-            } else {
-                // Si es de más de un día, mostrar periodo de atención y manejar visibilidad de fechas según selección
-                $("[name='periodoAtencion']").closest(".form-group").show();
-                // Si ya hay una selección previa de periodoAtencion, disparar el evento para actualizar la UI
-                const periodoAtencionSeleccionado = $(
-                    'input[name="periodoAtencion"]:checked'
-                ).val();
-                if (periodoAtencionSeleccionado === "Más de un día") {
-                    $("#div_fecha").show();
-                    $("#div_fecha").find("label").text("Fecha inicio:");
-                    $("#div_fecha_fin").show();
-                } else if (periodoAtencionSeleccionado === "Un solo día") {
-                    $("#div_fecha").show();
-                    $("#div_fecha").find("label").text("Fecha:");
-                    $("#div_fecha_fin").hide();
-                } else {
-                    // Si no hay selección, ocultar ambos
-                    $("#div_fecha").hide();
-                    $("#div_fecha_fin").hide();
-                }
             }
         }
-        
     });
 
     $("#archivo_horario").on("change", function () {
@@ -190,6 +200,8 @@ $(document).ready(function () {
             $("#div_fecha_fin").hide();
         }
     });
+
+    $("#periodoTutoria").trigger("change");
 });
 
 function validarFormulario() {
@@ -206,10 +218,7 @@ function validarFormulario() {
     const fechaSeleccionada = fechaVisible ? $("#fecha").val() : null;
     const fechaFinVisible = $("#div_fecha_fin").is(":visible");
     const fechaFinSeleccionada = fechaFinVisible ? $("#fecha_fin").val() : null;
-    const notas = $("#notas").val();
-    const lugar = $("#lugar").val();
-    const archivo = $("#archivo_horario").val();
-
+    
     $(".form-control").removeClass(
         "border border-danger border-2 border-success"
     );
@@ -218,13 +227,9 @@ function validarFormulario() {
     let mensajeError = "";
 
     // Validar campos obligatorios visibles
-    if (
-        !carreraSeleccionada ||
-        !periodoTutoriaSeleccionada ||
-        !modalidadSeleccionada
+    if (!carreraSeleccionada || !periodoTutoriaSeleccionada || !modalidadSeleccionada
     ) {
-        mensajeError +=
-            "<p>Todos los campos obligatorios deben ser completados.</p>";
+        mensajeError += "<p>Todos los campos obligatorios deben ser completados.</p>";
         error = true;
     }
     if (periodoAtencionVisible && !periodoAtencionSeleccionado) {
@@ -240,67 +245,32 @@ function validarFormulario() {
         error = true;
     }
 
+    const fechaInicioRaw = $("#periodoTutoria option:selected").data("fechainicio");
+    const fechaFinRaw = $("periodoTutoria optioin:selected").data("fechafin");
+
     // Validar rango de fechas solo si ambos campos están visibles y tienen valor
-    if (fechaVisible && fechaSeleccionada) {
-        const fechaSeleccionadaDate = new Date($("#fecha").val());
-        const fechaInicio = new Date(
-            $("#periodoTutoria option:selected").data("fechainicio")
-        );
-        const fechaFin = new Date(
-            $("#periodoTutoria option:selected").data("fechafin")
-        );
-        fechaSeleccionadaDate.setHours(0, 0, 0, 0);
-        fechaInicio.setHours(0, 0, 0, 0);
-        fechaFin.setHours(0, 0, 0, 0);
-        if (
-            fechaSeleccionadaDate < fechaInicio ||
-            fechaSeleccionadaDate > fechaFin
-        ) {
-            mensajeError +=
-                "<p>La fecha seleccionada debe estar dentro del periodo de tutoría.</p>";
+    if (fechaVisible && fechaSeleccionada && fechaInicioRaw && fechaFinRaw) {
+        const fechaSeleccionadaDate = new Date($("#fecha").val() + "T00:00:00");
+        const fechaInicio = new Date(fechaInicioRaw + "T00:00:00");
+        const fechaFin = new Date(fechaFinRaw + "T00:00:00");
+        if (fechaSeleccionadaDate < fechaInicio || fechaSeleccionadaDate > fechaFin) {
+            mensajeError +="<p>La fecha seleccionada debe estar dentro del periodo de tutoría.</p>";
             error = true;
             $("#fecha").addClass("border border-danger border-2");
         }
     }
 
-    // FIX (DEF-47): Validar que fecha fin esté dentro del período de tutoría
-    if (fechaFinVisible && fechaFinSeleccionada) {
-        const fechaFinDate = new Date($("#fecha_fin").val());
-        const fechaInicio = new Date(
-            $("#periodoTutoria option:selected").data("fechainicio")
-        );
-        const fechaFin = new Date(
-            $("#periodoTutoria option:selected").data("fechafin")
-        );
-        fechaFinDate.setHours(0, 0, 0, 0);
-        fechaInicio.setHours(0, 0, 0, 0);
-        fechaFin.setHours(0, 0, 0, 0);
+    if (fechaFinVisible && fechaFinSeleccionada && fechaVisible && fechaSeleccionada) {
+        const fechaInicioDate = new Date($(fecha).val() + "T00:00:00");
+        const fechaFinDate = new Date($(fecha_fin).val() + "T00:00:00");
         
-        if (fechaFinDate < fechaInicio || fechaFinDate > fechaFin) {
+        if (fechaFinDate < fechaInicioDate) {
             mensajeError +=
                 "<p>La fecha fin debe estar dentro del periodo de tutoría.</p>";
             error = true;
             $("#fecha_fin").addClass("border border-danger border-2");
         }
     }
-
-    // Validar que fecha fin no sea anterior a fecha inicio
-    if (
-        fechaFinVisible &&
-        fechaFinSeleccionada &&
-        fechaVisible &&
-        fechaSeleccionada
-    ) {
-        const fechaInicioDate = new Date($("#fecha").val());
-        const fechaFinDate = new Date($("#fecha_fin").val());
-        if (fechaFinDate < fechaInicioDate) {
-            mensajeError +=
-                "<p>La fecha fin no puede ser anterior a la fecha inicio.</p>";
-            error = true;
-            $("#fecha_fin").addClass("border border-danger border-2");
-        }
-    }
-
     if (error) {
         Swal.fire({
             title: "¡Error!",
