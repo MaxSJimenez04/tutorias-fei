@@ -246,7 +246,8 @@ $(document).ready(function () {
                     <input type="text" name="otro[]" class="form-control" style="display:none;" placeholder="Especificar otra problemática">
                 </td>
                 <td>
-                    <input type="number" name="numAlumnos[]" class="form-control" min="0" step="1" required>
+                    <input type="number" name="numAlumnos[]" class="form-control" min="1" max="32,767" onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');" step="1" required>
                 </td>
                 <td>
                     <button type="button" class="btn btn-danger remove-row">Eliminar</button>

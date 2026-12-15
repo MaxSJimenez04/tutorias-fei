@@ -81,13 +81,17 @@ require_once '../config/config.php';
 
             <div class="form-group">
                 <label for="numAsistencias">Número de alumnos que asistieron: <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" id="numAsistencias" name="numAsistencias" min="0" step="1" placeholder="Número total de asistencias de tutorados"
+                <input type="number" class="form-control" id="numAsistencias" name="numAsistencias" min="0" max="32,767"
+                    onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');" step="1" placeholder="Número total de asistencias de tutorados"
                     value="<?= htmlspecialchars($reporte['numAsistencia']); ?>" required>
             </div>
 
             <div class="form-group">
                 <label for="numRiesgo">Número de alumnos en riesgo: <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" id="numRiesgo" name="numRiesgo" min="0" step="1" placeholder="Número total de tutorados en riesgo"
+                <input type="number" class="form-control" id="numRiesgo" name="numRiesgo" min="0" max="32,767"
+                    onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');" step="1" placeholder="Número total de tutorados en riesgo"
                     value="<?= htmlspecialchars($reporte['numRiesgo']); ?>" required>
             </div>
 
