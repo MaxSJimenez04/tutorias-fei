@@ -87,13 +87,19 @@ if (!isset($problematicas))
             <div class="form-group">
                 <label for="numAsistencias">Número de alumnos que asistieron: <span class="text-danger">*</span></label>
                 <input type="number" class="form-control" id="numAsistencias" name="numAsistencias"
-                    placeholder="Número total de asistencias de tutorados" min="0" step="1" required>
+                    placeholder="Número total de asistencias de tutorados" min="0" max="32,767" 
+                    onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');"
+                    step="1" required>
             </div>
 
             <div class="form-group">
                 <label for="numRiesgo">Número de alumnos en riesgo: <span class="text-danger">*</span></label>
                 <input type="number" class="form-control" id="numRiesgo" name="numRiesgo"
-                    placeholder="Número total de tutorados en riesgo" min="0" step="1" required>
+                    placeholder="Número total de tutorados en riesgo" min="0" max="32,767"
+                    onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');"
+                    step="1" required>
             </div>
 
             <div class="form-group">
@@ -156,5 +162,4 @@ if (!isset($problematicas))
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="<?= BASE_URL; ?>/assets/js/registroReporteTutoria.js"></script>
 </body>
-
 </html>

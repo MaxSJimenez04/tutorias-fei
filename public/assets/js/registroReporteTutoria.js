@@ -194,7 +194,8 @@ $(document).ready(function () {
                     </div>
                 </td>
                 <td>
-                    <input type="number" name="numAlumnos[]" class="form-control" placeholder="Número de alumnos" min="1" step="1" required>
+                    <input type="number" name="numAlumnos[]" class="form-control" placeholder="Número de alumnos" min="1" max="32,767" onkeydown="if(['-','+', '.', ',', 'e', 'E'].includes(event.key)) event.preventDefault();" 
+                    oninput="this.value = this.value.replace(/-/g, '');" step="1" required>
                 </td>
                 <td>
                     <button type="button" class="btn btn-danger eliminarFila"><i class="fas fa-trash-alt"></i> Eliminar</button>

@@ -208,7 +208,10 @@ class ReporteController
         $fechaActual = date('Y-m-d');
         $esBorrador = ($accion === 'borrador') ? 1 : 0;
 
-        // FIX [CU-09]:numRiesgo debe ser ≤ numAsistencias DEF-33
+        if($numAsistencias < 0 || $numRiesgo < 1){
+                $errors[] = 'No puede haber haber alumnos negativos ni estudiantes en riesgo con 0 asistentes.';
+        }
+
         if ($numRiesgo !== null && $numAsistencias !== null && $numRiesgo > $numAsistencias) {
             $errors[] = 'El número de alumnos en riesgo (' . $numRiesgo . 
                         ') no puede ser mayor al número de alumnos que asistieron (' . 
@@ -285,7 +288,10 @@ class ReporteController
         for ($i = 0; $i < count($experiencias); $i++) {
             $problematicaId = $problematicas[$i] === 'otro' ? null : $problematicas[$i];
             $otro = $problematicas[$i] === 'otro' ? $otros[$i] : null;
-
+            if ($numAfectados < 1) {
+                $errors =+ "No puede haber 0 alumnos afectados por una problemática.";
+                break;
+            }
             $problematicaData[] = [
                 'experiencia' => $experiencias[$i],
                 'profesor' => $profesores[$i],
@@ -431,14 +437,16 @@ class ReporteController
         $accion = $_POST['accion'] ?? 'enviar';
         $esBorrador = ($accion === 'borrador') ? 1 : 0;
 
-        // FIX [CU-09]: Validar regla de negocio  
-        // Los alumnos en riesgo deben ser un subconjunto de los asistentes
-        // Por lo tanto: numRiesgo debe ser ≤ numAsistencias
+        if($numAsistencias < 0 || $numRiesgo < 1){
+                $errors[] = 'No puede haber haber alumnos negativos ni estudiantes en riesgo con 0 asistentes.';
+        }
+
         if ($numRiesgo !== null && $numAsistencias !== null && $numRiesgo > $numAsistencias) {
             $errors[] = 'El número de alumnos en riesgo (' . $numRiesgo . 
                         ') no puede ser mayor al número de alumnos que asistieron (' . 
                         $numAsistencias . ').';
         }
+
 
         if (!$idReporte)
             $errors[] = 'ID del reporte no proporcionado.';
@@ -517,7 +525,10 @@ class ReporteController
         for ($i = 0; $i < count($experiencias); $i++) {
             $problematicaId = $problematicas[$i] === 'otro' ? null : $problematicas[$i];
             $otro = $problematicas[$i] === 'otro' ? $otros[$i] : null;
-
+            if ($numAfectados < 1) {
+                $errors =+ "No puede haber 0 alumnos afectados por una problemática.";
+                break;
+            }
             $problematicaData[] = [
                 'experiencia' => $experiencias[$i],
                 'profesor' => $profesores[$i],
@@ -734,10 +745,8 @@ class ReporteController
         $carreraId = $reporte['carrera'];
 
         $experiencias = $this->experienciaEducativaModel->getExperienciasByCarrera($carreraId);
-        /* FIX [GRAVE]: Cambiado getProfesores() a getProfesoresByCarrera() en método que genera reporte PDF */
         $profesoresArray = $this->profesorModel->getProfesoresByCarrera($carreraId);
         
-        /* FIX [GRAVE]: Convertir array a asociativo indexado por idTutor para búsqueda en vista */
         $profesores = [];
         foreach ($profesoresArray as $profesor) {
             $profesores[$profesor['idTutor']] = $profesor;
